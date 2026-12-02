@@ -68,7 +68,7 @@
     const keys = (it.keys || []).filter(Boolean);
     if (!keys.length) return E.check(it.text, user, opts);
     const auto = E.answer(it.text, opts);
-    if (auto.status === 'ok' && keys.length === 1 && keys[0] === auto.model) return E.check(it.text, user, opts);
+    if (auto.status === 'ok' && keys.length === 1 && (keys[0] === auto.model || keys[0] === auto.modelPlain)) return E.check(it.text, user, opts);
     return E.checkKey(it.text, user, keys, opts);
   }
   function answerItem(set, it) {

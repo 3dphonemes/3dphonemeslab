@@ -25,7 +25,7 @@
   $('hintsFirst').checked = store.get('hintsFirst', true);
   $('hintsFirst').addEventListener('change', () => store.set('hintsFirst', $('hintsFirst').checked));
   $('speed').value = store.get('speed', '150');
-  $('showScore').checked = store.get('showScore', true);
+  $('showScore').checked = store.get('showScore', false);
   const syncPlaceholder = () => { $('trans').placeholder = getMode() === 'phonetic' ? '[ˈkʰiˑp̚]' : '/ˈkiːp/'; };
   modeEls.forEach(r => r.addEventListener('change', () => { store.set('mode', getMode()); syncPlaceholder(); }));
   $('connected').addEventListener('change', () => store.set('connected', $('connected').checked));
@@ -234,9 +234,9 @@
       const rest = r.issues.length - hints.length;
       R.innerHTML = `
         <h3 class="sr">Hints</h3>
-        <div class="verdict"><span class="big bad">Not yet</span>
+        <div class="verdict"><span class="big" style="color:var(--typo)">Almost there</span>
           <span class="stats">${sc ? `Accuracy ${r.score}%` : ''}${attemptTxt}</span></div>
-        <p class="stats">${hints.length} hint${hints.length > 1 ? 's' : ''}. Correct your transcription and press Check again.</p>
+        <p class="stats">Check ${hints.length > 1 ? 'these points' : 'this point'}, correct your transcription and press Check again.</p>
         <dl class="compare"><dt>You wrote</dt><dd>${E.fmtSym(r.user)}</dd></dl>
         <ul class="fb">${hints.map(h => `<li class="${h.sev}"><b class="tag">${esc(h.pos || 'Hint')}:</b> ${esc(h.hint)}</li>`).join('')}</ul>
         ${rest > 0 ? `<p class="stats">${rest} more comment${rest > 1 ? 's' : ''} (warnings or notes) will appear with the answer.</p>` : ''}
@@ -340,4 +340,9 @@
     status(r.outcome === 'accepted' ? 'The app is being installed.' : 'Installation cancelled.');
   });
   window.addEventListener('appinstalled', () => { $('installRow').hidden = true; });
+  // phonetic: show which diacritics are required
+  function updDia() { const ph = document.querySelector('input[name="mode"][value="phonetic"]'); $('diaNote').hidden = !(ph && ph.checked); }
+  document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener('change', updDia)); updDia();
+  $('diaMore').addEventListener('click', (ev) => { const d = document.getElementById('criteria'); if (d && d.tagName === 'DETAILS') { ev.preventDefault(); d.open = true; d.scrollIntoView({ block: 'start' }); const sm = d.querySelector('summary'); if (sm) sm.focus(); } });
+  $('goEx').addEventListener('click', (ev) => { ev.preventDefault(); $('tabEx').click(); const h = document.querySelector('#exPanel h2, #exPanel h3'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } });
 }

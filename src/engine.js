@@ -202,9 +202,9 @@
           const note = (nextV && fw.preV && k > 0) ? { sev: 'note', html: `Before a vowel, LPD gives <b>${fw.preV[0]}</b> as the usual weak form of “${w}”.` } : null;
           choices.push({ sylls: monoSyl(f, 0), weak: true, issue: note });
         });
-        choices.push({ sylls: monoSyl(fw.s, 1), mono: true, issue: (fw.both || (isLast && fw.obj)) ? null : { sev: 'error', cat: 'weak', w: 0.45, html: `Weak form expected: “${w}” is normally unstressed here, so its weak form ${fmtSym('/' + fw.w[0] + '/')} is used, not the strong form ${fmtSym('/' + fw.s + '/')}.` } });
+        choices.push({ sylls: monoSyl(fw.s, 1), mono: true, fw: true, issue: (fw.both || (isLast && fw.obj)) ? null : { sev: 'error', cat: 'weak', w: 0.45, html: `Weak form expected: “${w}” is normally unstressed here, so its weak form ${fmtSym('/' + fw.w[0] + '/')} is used, not the strong form ${fmtSym('/' + fw.s + '/')}.` } });
       } else if (fw) {
-        choices.push({ sylls: monoSyl(fw.s, 1), mono: true });
+        choices.push({ sylls: monoSyl(fw.s, 1), mono: true, fw: true });
         if (words.length > 1 && isLast) {
           fw.w.forEach(f => choices.push({ sylls: monoSyl(f, 0), weak: true, issue: { sev: 'error', cat: 'weak', w: 0.45, html: `Strong form expected: at the end of a phrase “${w}” keeps its strong form ${fmtSym('/' + fw.s + '/')}.` } }));
         }
@@ -257,7 +257,7 @@
   // plan = {w:[choice per word], j:[option per junction], s:[syllabic option per word]}
   function realize(P, plan, opts) {
     const { words, pauses, choices } = P;
-    let c = { words: words.map((t, i) => { const ch = choices[i][plan.w[i]]; return { text: t, sylls: clone(ch.sylls), mono: !!ch.mono, weak: !!ch.weak, pause: pauses[i] }; }),
+    let c = { words: words.map((t, i) => { const ch = choices[i][plan.w[i]]; return { text: t, sylls: clone(ch.sylls), mono: !!ch.mono, weak: !!ch.weak, fw: !!ch.fw, pause: pauses[i] }; }),
       issues: words.map((t, i) => { const x = choices[i][plan.w[i]].issue; return x ? Object.assign({}, x, { wi: i }) : null; }).filter(Boolean) };
     const tag = (i) => c.issues.forEach(x => { if (x.wi == null) x.wi = i; });
     const jCount = [], sCount = [];
@@ -348,6 +348,13 @@
     return opts.mode === 'phonetic' ? [syl, schwa] : [schwa, syl];
   }
 
+  // one-syllable function words that are not stressed in a phrase (no stress mark shown in the model)
+  const FUNC_WORDS = new Set(('i me my mine you your yours he him his she her hers it its we us our ours they them their theirs ' +
+    'a an the this that these those some any each no ' +
+    'and but or nor so if as than then when while though since ' +
+    'at by for from in into of off on onto out to up with down near past till through ' +
+    'am is are was were be been being do does did have has had can could shall should will would may might must ' +
+    "not there what who whom whose which how where why i'm it's that's there's let's i'll you're we're they're don't can't won't she's he's we've i've you've they've i'd he'd she'd we'd they'd isn't aren't wasn't weren't doesn't didn't haven't hasn't hadn't").split(/\s+/));
   // ---------- flatten + phonetic rules ----------
   function flatten(cand, opts) {
     const segs = [];
@@ -361,7 +368,7 @@
           const ruleStressed = s.st > 0 || (w.mono && !w.weak);
           segs.push({
             b, key: b, word: wi, syl: si, wordText: w.text, sylFirst: k === 0, onset: k < nucIdx, nuc: k === nucIdx,
-            st: k === nucIdx ? s.st : 0, stOpt: w.mono && k === nucIdx, weak: w.weak, ruleStressed,
+            st: k === nucIdx ? s.st : 0, stOpt: w.mono && k === nucIdx, contentMono: w.mono && !w.weak && !w.fw && !FUNC_WORDS.has(String(w.text).toLowerCase().replace(/[^a-z']/g, '')), weak: w.weak, ruleStressed,
             wordFirst: si === 0 && k === 0, wordFirstSyl: si === 0, wordLast: si === nS - 1 && k === s.segs.length - 1, pause: !!w.pause,
             fullV: s.segs.some(x => isVowel(x) && !['ə', 'ɪ', 'i', 'u', 'ʊ'].includes(x)),
             req: new Map(), opt: new Set(), half: false, sylMark: syl,
@@ -541,8 +548,10 @@
     if (e.b === 'tʃ' || e.b === 'dʒ') out = out; // affricate already 2 chars
     return out.normalize('NFC');
   }
-  function renderCand(E, mode) {
+  function renderCand(E, mode, plain) {
     let s = '';
+    // in phrases, one-syllable content words show their stress mark (it is optional when checking)
+    const multiWord = !plain && E.length && E[E.length - 1].word > 0;
     let units = false;
     E.forEach((e, i) => {
       if (i > 0 && e.word !== E[i - 1].word) {
@@ -555,7 +564,7 @@
       if (e.sylFirst) {
         const nuc = E.find(x => x.word === e.word && x.syl === e.syl && x.nuc);
         const st = nuc ? nuc.st : 0;
-        if (st === 1 && !nuc.stOpt) s += 'ˈ';
+        if (st === 1 && (!nuc.stOpt || (multiWord && nuc.contentMono))) s += 'ˈ';
         if (st === 2) s += 'ˌ';
       }
       s += renderSeg(e, mode);
@@ -885,7 +894,13 @@
     // stress: a mark belongs to the next nucleus
     let pend = 0; E.forEach(e => { if (e.mark) pend = e.mark; if (e.nuc) { e.st = pend; pend = 0; } });
     const nucPerWord = {}; E.forEach(e => { if (e.nuc) nucPerWord[e.word] = (nucPerWord[e.word] || 0) + 1; });
-    E.forEach(e => { if (e.nuc && nucPerWord[e.word] === 1) e.stOpt = true; });
+    E.forEach(e => {
+      if (e.nuc && nucPerWord[e.word] === 1) {
+        e.stOpt = true;
+        // an unmarked one-syllable content word in a teacher key: a stress mark there is also fine
+        if (e.st === 0 && !FUNC_WORDS.has(String(e.wordText).toLowerCase().replace(/[^a-z']/g, ''))) { e.st = 1; e.contentMono = true; }
+      }
+    });
     return E;
   }
   function checkKey(text, user, keys, opts) {
@@ -928,7 +943,7 @@
     const n = P.words.length;
     const { cand } = realize(P, { w: new Array(n).fill(0), j: new Array(n).fill(0), s: new Array(n).fill(0) }, opts);
     const E = flatten(cand, opts);
-    return { status: 'ok', model: renderCand(E, opts.mode), modelEspeak: toEspeakE(E) };
+    return { status: 'ok', model: renderCand(E, opts.mode), modelPlain: renderCand(E, opts.mode, true), modelEspeak: toEspeakE(E) };
   }
 
   // ---------- eSpeak NG phoneme mnemonics ----------
