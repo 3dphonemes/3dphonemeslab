@@ -1,0 +1,80 @@
+// Symbol names (Wells lexical sets for vowels; voicing-place-manner for consonants)
+// and keystrokes for the Keyman "IPA (SIL)" keyboard.
+(function (g) {
+  const SYMBOLS = [
+    // vowels
+    { s: 'ɪ', name: 'KIT vowel', k: 'i =', type: 'v' },
+    { s: 'e', name: 'DRESS vowel', k: 'e', type: 'v' },
+    { s: 'æ', name: 'TRAP vowel', k: 'a <', type: 'v' },
+    { s: 'ɒ', name: 'LOT vowel', k: 'o =', type: 'v' },
+    { s: 'ʌ', name: 'STRUT vowel', k: 'u >', type: 'v' },
+    { s: 'ʊ', name: 'FOOT vowel', k: 'u <', type: 'v' },
+    { s: 'ə', name: 'schwa, commA vowel', k: 'e =', type: 'v' },
+    { s: 'i', name: 'happY vowel', k: 'i', type: 'v' },
+    { s: 'u', name: 'thankYOU vowel', k: 'u', type: 'v' },
+    { s: 'iː', name: 'FLEECE vowel', k: 'i :', type: 'v' },
+    { s: 'ɑː', name: 'PALM vowel (also BATH, START)', k: 'a = :', type: 'v' },
+    { s: 'ɔː', name: 'THOUGHT vowel (also NORTH, FORCE)', k: 'o < :', type: 'v' },
+    { s: 'uː', name: 'GOOSE vowel', k: 'u :', type: 'v' },
+    { s: 'ɜː', name: 'NURSE vowel', k: 'e > :', type: 'v' },
+    { s: 'eɪ', name: 'FACE diphthong', k: 'e i =', type: 'v' },
+    { s: 'aɪ', name: 'PRICE diphthong', k: 'a i =', type: 'v' },
+    { s: 'ɔɪ', name: 'CHOICE diphthong', k: 'o < i =', type: 'v' },
+    { s: 'əʊ', name: 'GOAT diphthong', k: 'e = u <', type: 'v' },
+    { s: 'aʊ', name: 'MOUTH diphthong', k: 'a u <', type: 'v' },
+    { s: 'ɪə', name: 'NEAR diphthong', k: 'i = e =', type: 'v' },
+    { s: 'eə', name: 'SQUARE diphthong', k: 'e e =', type: 'v' },
+    { s: 'ʊə', name: 'CURE diphthong', k: 'u < e =', type: 'v' },
+    // consonants
+    { s: 'p', name: 'voiceless bilabial plosive', k: 'p', type: 'c' },
+    { s: 'b', name: 'voiced bilabial plosive', k: 'b', type: 'c' },
+    { s: 't', name: 'voiceless alveolar plosive', k: 't', type: 'c' },
+    { s: 'd', name: 'voiced alveolar plosive', k: 'd', type: 'c' },
+    { s: 'k', name: 'voiceless velar plosive', k: 'k', type: 'c' },
+    { s: 'ɡ', name: 'voiced velar plosive', k: 'g (or g <)', type: 'c' },
+    { s: 'f', name: 'voiceless labiodental fricative', k: 'f', type: 'c' },
+    { s: 'v', name: 'voiced labiodental fricative', k: 'v', type: 'c' },
+    { s: 'θ', name: 'voiceless dental fricative', k: 't =', type: 'c' },
+    { s: 'ð', name: 'voiced dental fricative', k: 'd =', type: 'c' },
+    { s: 's', name: 'voiceless alveolar fricative', k: 's', type: 'c' },
+    { s: 'z', name: 'voiced alveolar fricative', k: 'z', type: 'c' },
+    { s: 'ʃ', name: 'voiceless palato-alveolar fricative', k: 's =', type: 'c' },
+    { s: 'ʒ', name: 'voiced palato-alveolar fricative', k: 'z =', type: 'c' },
+    { s: 'h', name: 'voiceless glottal fricative', k: 'h', type: 'c' },
+    { s: 'tʃ', name: 'voiceless palato-alveolar affricate', k: 't s =', type: 'c' },
+    { s: 'dʒ', name: 'voiced palato-alveolar affricate', k: 'd z =', type: 'c' },
+    { s: 'm', name: 'voiced bilabial nasal', k: 'm', type: 'c' },
+    { s: 'n', name: 'voiced alveolar nasal', k: 'n', type: 'c' },
+    { s: 'ŋ', name: 'voiced velar nasal', k: 'n >', type: 'c' },
+    { s: 'l', name: 'voiced alveolar lateral approximant (clear l)', k: 'l', type: 'c' },
+    { s: 'ɫ', name: 'velarised alveolar lateral approximant (dark l)', k: 'l ~ ~', type: 'c' },
+    { s: 'r', name: 'voiced post-alveolar approximant', k: 'r', type: 'c' },
+    { s: 'j', name: 'voiced palatal approximant', k: 'j', type: 'c' },
+    { s: 'w', name: 'voiced labial-velar approximant', k: 'w', type: 'c' },
+    { s: 'ʔ', name: 'glottal plosive (glottal stop)', k: '? =', type: 'c' },
+  ];
+  const DIACRITICS = [
+    { s: 'ˈ', code: 'stress1', name: 'primary stress', k: '}' },
+    { s: 'ˌ', code: 'stress2', name: 'secondary stress', k: '} }' },
+    { s: 'ː', code: 'long', name: 'length mark', k: ':' },
+    { s: 'ˑ', code: 'half', name: 'half-length mark (pre-fortis clipping)', k: ': :' },
+    { s: 'ʰ', code: 'asp', name: 'aspiration', k: 'h ^' },
+    { s: '˭', code: 'unasp', name: 'no aspiration', k: 'not available in IPA (SIL): use the "Insert ˭" button, or type =' },
+    { s: '◌̥', code: 'devo', name: 'voiceless (devoicing), ring below', k: '%' },
+    { s: '◌̊', code: 'devo', name: 'voiceless (devoicing), ring above, for letters with a descender such as ɡ', k: '@' },
+    { s: '◌̩', code: 'syl', name: 'syllabic', k: '$' },
+    { s: '◌̪', code: 'dent', name: 'dental', k: '{' },
+    { s: '◌̚', code: 'unrel', name: 'no audible release', k: '] ] ]' },
+    { s: '‿', code: 'link', name: 'linking mark (final consonant + initial vowel)', k: '# =' },
+    { s: 'ʲ', code: 'linkj', name: 'linking j (between vowels)', k: 'j ^' },
+    { s: 'ʷ', code: 'linkw', name: 'linking w (between vowels)', k: 'w ^' },
+    { s: 'ʳ', code: 'linkr', name: 'linking r', k: 'r ^' },
+  ];
+  const NAME = {}; const KEYS = {};
+  SYMBOLS.forEach(x => { NAME[x.s] = x.name; KEYS[x.s] = x.k; });
+  const DIA = {}; DIACRITICS.forEach(d => { if (!DIA[d.code]) DIA[d.code] = d; });
+  const MOD_NAMES = { asp: 'aspirated', unasp: 'unaspirated', devo: 'devoiced', syl: 'syllabic', dent: 'dental',
+    unrel: 'with no audible release', dark: 'dark', half: 'half-long', lab: 'labialised', nas: 'nasalised',
+    adv: 'advanced', ret: 'retracted', other: 'with an unrecognised diacritic' };
+  g.PHON_SYMBOLS = { SYMBOLS, DIACRITICS, NAME, KEYS, DIA, MOD_NAMES };
+})(typeof window !== 'undefined' ? window : globalThis);
