@@ -290,7 +290,8 @@ button, the app downloads its synthetic voice (about 18 MB). After that
 it plays at once.</li>
 </ul>
 <p>Your settings and exercise results are saved only in your own
-browser. The app sends nothing to a server and collects no data.</p>
+browser. The app collects no personal data and uses no cookies: it only
+counts visits anonymously, to know how many people use it.</p>
 <h3 id="g-installing-it-as-an-app">Installing it as an app</h3>
 <p>You can install 3D Phonemes Lab like an app, with its own icon. Once
 installed, and after you have played the voice once, it also works
@@ -688,8 +689,8 @@ device or private browsing starts from zero.</td>
 <p>Questions and suggestions are welcome on Instagram, <a
 href="https://instagram.com/3dphonemes">@3dphonemes</a>. The app is
 free; if you'd like to support it, you can buy us a coffee through <a
-href="https://cafecito.app/3dphonemeslab">Cafecito</a> (from Argentina) or
-<a href="https://ko-fi.com/3dphonemeslab">Ko-fi</a> (from anywhere
+href="https://cafecito.app/3dphonemeslab">Cafecito</a> (from Argentina)
+or <a href="https://ko-fi.com/3dphonemeslab">Ko-fi</a> (from anywhere
 else).</p>
 
     </div>
@@ -722,7 +723,8 @@ button, the app downloads its synthetic voice (about 18 MB). After that
 it plays at once. On a phone, do this the first time on Wi-Fi.</li>
 </ul>
 <p>Your settings and your exercise results are saved only in your own
-browser. The app sends nothing to a server.</p>
+browser. The app collects no personal data and uses no cookies: it only
+counts visits anonymously, to know how many people use it.</p>
 <h3 id="sr-installing-it-as-an-app">Installing it as an app</h3>
 <p>You can install the app on your computer or phone, so that it opens
 from its own icon and works without internet after you have played the
@@ -1474,8 +1476,8 @@ starts from zero.</li>
 <p>Questions or suggestions are welcome through Instagram, <a
 href="https://instagram.com/3dphonemes">@3dphonemes</a>. The app is
 free; if you'd like to support it, you can buy us a coffee through <a
-href="https://cafecito.app/3dphonemeslab">Cafecito</a> (from Argentina) or
-<a href="https://ko-fi.com/3dphonemeslab">Ko-fi</a> (from anywhere
+href="https://cafecito.app/3dphonemeslab">Cafecito</a> (from Argentina)
+or <a href="https://ko-fi.com/3dphonemeslab">Ko-fi</a> (from anywhere
 else).</p>
 
     </div>
@@ -1576,7 +1578,7 @@ else).</p>
         <li>Typing in other programs (Word, Google Docs): the free Keyman program with the “IPA (SIL)” keyboard, available for Windows, macOS, Linux, Android and iOS from <a href="https://keyman.com">keyman.com</a>. The app does not install Keyman; each user installs it on their own device. Pasting from another program also works.</li>
         <li>Audio: the synthetic voice (eSpeak NG) runs inside your browser. Nothing needs to be installed. The first time you press a play button, the browser downloads the voice (about 18 MB); after that it works straight away.</li>
         <li>The synthetic voice reads exactly the symbols you wrote, so you can hear your own mistakes. It sounds robotic, and it does not reproduce the diacritics. “Hear the words” uses your device’s own English voice, if it has one.</li>
-        <li>Free for everyone. No account and no data collection. Your score is kept only in this browser window.</li>
+        <li>Free for everyone, with no account. The app collects no personal data and uses no cookies: it only counts visits anonymously (with GoatCounter), to know how many people use it. Your settings and results are kept only in this browser.</li>
       </ul>
     </div>
   </details>
@@ -1593,6 +1595,7 @@ else).</p>
         <li><b>Keyman</b> and the <b>IPA (SIL)</b> keyboard by SIL Global (MIT License): the shortcuts shown in this app, and the rules that convert them in the transcription field, are taken from the keyboard’s source. <a href="https://keyman.com/keyboards/sil_ipa">keyman.com/keyboards/sil_ipa</a></li>
         <li><b>Gentium Plus</b> typeface by SIL Global (SIL Open Font License), served by Google Fonts.</li>
         <li><b>J. C. Wells</b>: transcription conventions of the <i>Longman Pronunciation Dictionary</i> (3rd ed., Pearson Longman, 2008) and the lexical sets of <i>Accents of English</i> (Cambridge University Press, 1982). No dictionary content from LPD is reproduced.</li>
+        <li><b>GoatCounter</b> by Martin Tournoij (open source, EUPL), anonymous visit counting without cookies. <a href="https://www.goatcounter.com">goatcounter.com</a></li>
         <li>App code written with the help of <b>Claude</b> (Anthropic).</li>
       </ul>
     </div>
@@ -1604,5 +1607,20 @@ else).</p>
 <script src="src/sil.js"></script>
 <script src="src/app.js"></script>
 <script src="src/exercises.js"></script>
+<script data-goatcounter="https://3dphonemeslab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+/* anonymous usage counts (GoatCounter, no cookies): installs and opens of the installed app */
+(function () {
+  function gcEvent(path, title) {
+    var tries = 0;
+    (function go() {
+      if (window.goatcounter && window.goatcounter.count) { try { window.goatcounter.count({ path: path, title: title, event: true }); } catch (e) {} }
+      else if (tries++ < 20) setTimeout(go, 500);
+    })();
+  }
+  window.addEventListener('appinstalled', function () { gcEvent('app-installed', 'App installed'); });
+  if ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone) gcEvent('app-opened-installed', 'Installed app opened');
+})();
+</script>
 </body>
 </html>
