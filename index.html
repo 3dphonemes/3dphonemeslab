@@ -116,6 +116,8 @@ th{font-size:15px;color:var(--muted)}
 td.s{font-size:24px;white-space:nowrap}
 .scroll{overflow-x:auto}
 .guide h4{font-size:18px;margin:18px 0 6px}.guide blockquote{margin:8px 0;padding:6px 14px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 10px 10px 0}
+.who{font-size:.95em;opacity:.9;margin-top:2px}
+#diaNote{margin:8px 0 0;font-size:.95em}
 footer{max-width:1100px;margin:0 auto;padding:10px max(4vw,14px) 40px;color:var(--muted);font-size:15px}
 select{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:4px 8px}
 @media(max-width:600px){table{font-size:14px}td.s{font-size:20px}.compare{grid-template-columns:minmax(0,1fr)}.brand img{width:48px;height:48px}}
@@ -130,6 +132,7 @@ select{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);
     <div>
       <h1>3D Phonemes Lab</h1>
       <p>Check your English transcriptions. Modern RP (SSBE).</p>
+      <p class="who">For students and teachers of English phonetics, in teacher training and at university.</p>
     </div>
   </div>
 </header>
@@ -191,6 +194,7 @@ select{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);
 
   <section class="tile" id="practiceTile" aria-labelledby="practise-h">
     <h2 id="practise-h">Practise</h2>
+    <p class="hint" id="startHint">New to transcription? Start with the <a href="#exPanel" id="goEx">Exercises</a>, organised by level.</p>
     <form id="form" autocomplete="off" novalidate>
       <fieldset class="typeset">
         <legend class="lbl">Type</legend>
@@ -198,6 +202,7 @@ select{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);
           <label class="opt"><input type="radio" name="mode" value="phonemic" checked> Phonemic</label>
           <label class="opt"><input type="radio" name="mode" value="phonetic"> Phonetic</label>
         </div>
+        <p class="hint" id="diaNote" hidden>Phonetic transcription requires these diacritics: aspiration ʰ, no aspiration ˭, voiceless ◌̥ (◌̊ above ɡ, j, ʒ), dark l ɫ, syllabic ◌̩, dental ◌̪, no audible release ◌̚ and pre-fortis clipping ˑ. With connected speech, also the linking marks ‿ ʲ ʷ ʳ. <a href="#criteria" id="diaMore">When each one is used</a>.</p>
       </fieldset>
       <label for="text" id="textLabel">Word or phrase</label>
       <input type="text" id="text" spellcheck="true" autocapitalize="off" placeholder="e.g. keep, button, a cup of tea">
@@ -263,7 +268,7 @@ select{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);
 
   <div id="extraPractice">
   <p class="stats" id="scoreline" aria-live="off"></p>
-  <div class="row" style="margin-top:0"><label class="opt"><input type="checkbox" id="showScore" checked> Show score and streak</label></div>
+  <div class="row" style="margin-top:0"><label class="opt"><input type="checkbox" id="showScore"> Show score and streak</label></div>
   </div>
 
   <details id="guide" class="guide">
@@ -427,9 +432,9 @@ a note.</p>
 <p>By default you get hints first, not the answer. You can ask for the
 answer whenever you want.</p>
 <h4 id="g-hints">Hints</h4>
-<p>When there are mistakes, the result says <strong>"Not yet"</strong>,
-shows what you wrote and lists the hints. Each hint says where the
-problem is and what to check:</p>
+<p>When there are mistakes, the result says <strong>"Almost
+there"</strong>, shows what you wrote and lists the points to check.
+Each hint says where the problem is and what to check:</p>
 <blockquote>
 <p>Word 3 ("bring"), symbol 2: check voicing (the place and the manner
 of articulation are right).</p>
@@ -475,10 +480,10 @@ secondary stress.</td>
 </tr>
 </tbody>
 </table></div>
-<p>With "Show score and streak" on (the default), the result also shows
-your accuracy percentage and your streak: the items in a row you solved
-without asking for the answer. An accuracy of 100% is only given when
-there are no errors at all.</p>
+<p>If you turn on "Show score and streak" (off by default), the result
+also shows your accuracy percentage and your streak: the items in a row
+you solved without asking for the answer. An accuracy of 100% is only
+given when there are no errors at all.</p>
 <h4 id="g-listening">Listening</h4>
 <ul>
 <li><strong>Play my transcription</strong> reads exactly what you wrote
@@ -876,9 +881,10 @@ typed words" option to avoid hearing the word twice.</p>
 find the mistake yourself. You can always ask for the answer.</p>
 <h4 id="sr-when-there-are-mistakes-hints">When there are mistakes:
 hints</h4>
-<p>The result starts with "Not yet" and the number of hints. Then it
-reads "You wrote" followed by your transcription, and a list of hints.
-Each hint starts with its position, for example:</p>
+<p>The result starts with "Almost there" and asks you to check one or
+more points. Then it reads "You wrote" followed by your transcription,
+and a list of hints. Each hint starts with its position, for
+example:</p>
 <blockquote>
 <p>Word 3 ("bring"), symbol 2: check voicing (the place and the manner
 of articulation are right).</p>
@@ -935,10 +941,10 @@ was read as its LPD equivalent.</td>
 </tr>
 </tbody>
 </table></div>
-<p>While "Show score and streak" is on (a checkbox below the practice
-area, on by default), the result also tells you your accuracy percentage
-and your streak, the number of items in a row you solved without asking
-for the answer.</p>
+<p>If you turn on "Show score and streak" (a checkbox below the practice
+area, off by default), the result also tells you your accuracy
+percentage and your streak, the number of items in a row you solved
+without asking for the answer.</p>
 <p>The exact criteria are in the collapsed section "How your
 transcription is checked" at the bottom of the page.</p>
 <h3 id="sr-options">Options</h3>
@@ -1515,7 +1521,7 @@ else).</p>
       <ul>
         <li>The stress mark goes at the start of the syllable: <span class="ipa">/əˈbaʊt/</span>, not <span class="ipa">/əbˈaʊt/</span>.</li>
         <li>Missing primary stress, or primary stress on the wrong syllable: error. Missing secondary stress: warning.</li>
-        <li>Monosyllables do not need a stress mark (LPD does not mark them). Weak forms are unstressed.</li>
+        <li>A single word of one syllable does not need a stress mark (LPD does not mark it). In phrases, one-syllable content words (nouns, main verbs, adjectives, adverbs) are shown with their stress mark, as in <span class="ipa">/ən ˈeksələnt ˈkʊk/</span>, but the mark is optional: <span class="ipa">/ən ˈeksələnt kʊk/</span> is also accepted. Weak forms are unstressed.</li>
       </ul>
       <h3>Phonetic transcription: what must be marked</h3>
       <div class="scroll"><table>
