@@ -118,6 +118,14 @@ td.s{font-size:24px;white-space:nowrap}
 .guide h4{font-size:18px;margin:18px 0 6px}.guide blockquote{margin:8px 0;padding:6px 14px;border-left:4px solid var(--line);background:var(--soft);border-radius:0 10px 10px 0}
 .who{font-size:.95em;opacity:.9;margin-top:2px}
 #diaNote{margin:8px 0 0;font-size:.95em}
+.support{background:light-dark(#FFF6DF,#2E2710);border:2px solid light-dark(#C99A2E,#E8C46B);border-radius:20px;padding:18px clamp(16px,3vw,28px);margin:18px 0 0;text-align:center}
+.support h2{margin:0 0 6px;font-size:24px}
+.support p{margin:6px 0}
+.supportBtns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:12px!important}
+.supBtn{display:inline-block;padding:10px 22px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:700;text-decoration:none;font-size:19px}
+.supBtn:hover,.supBtn:focus-visible{background:var(--soft)}
+.supSub{font-weight:400;font-size:16px}
+.nudge{background:light-dark(#FFF6DF,#2E2710);border-left:5px solid light-dark(#C99A2E,#E8C46B);border-radius:0 12px 12px 0;padding:10px 14px;margin:12px 0 0}
 footer{max-width:1100px;margin:0 auto;padding:10px max(4vw,14px) 40px;color:var(--muted);font-size:15px}
 select{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:4px 8px}
 @media(max-width:600px){table{font-size:14px}td.s{font-size:20px}.compare{grid-template-columns:minmax(0,1fr)}.brand img{width:48px;height:48px}}
@@ -220,6 +228,7 @@ select{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);
       <p id="status" role="status" aria-live="polite"></p>
     </form>
     <div id="result" tabindex="-1" aria-live="polite"></div>
+    <p id="nudge" class="nudge" hidden>Enjoying 3D Phonemes Lab? It's free, and a coffee helps keep it that way: <a href="https://cafecito.app/3dphonemeslab" rel="noopener">Cafecito (from Argentina)</a> or <a href="https://ko-fi.com/3dphonemeslab" rel="noopener">Ko-fi (international)</a>.</p>
     <div class="row">
       <button type="button" id="playMine">Play my transcription</button>
       <button type="button" id="showAns">Show the answer</button>
@@ -263,8 +272,13 @@ select{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);
       </div>
     </details>
   </section>
+  <section class="support" aria-labelledby="support-h">
+    <h2 id="support-h">Support this free project</h2>
+    <p>3D Phonemes Lab is free for everyone. If it helps you, you can buy us a coffee.</p>
+    <p class="supportBtns"><a class="supBtn" href="https://cafecito.app/3dphonemeslab" rel="noopener">Cafecito <span class="supSub">(from Argentina)</span></a><a class="supBtn" href="https://ko-fi.com/3dphonemeslab" rel="noopener">Ko-fi <span class="supSub">(international)</span></a></p>
+  </section>
   <p class="brandlinks" id="installRow" hidden><button type="button" id="installBtn">Install 3D Phonemes Lab as an app</button></p>
-  <p class="brandlinks"><a href="https://tiendade3dphonemes.mitiendanube.com" rel="noopener">Get the 3D Phonemes tiles (online shop)</a> · <a href="https://youtu.be/dzLA2MpjOpI" rel="noopener">Video tutorial (YouTube)</a> · <a href="https://instagram.com/3dphonemes" rel="noopener">Follow 3D Phonemes on Instagram</a><br>Support this free project: <a href="https://cafecito.app/3dphonemeslab" rel="noopener">Cafecito (Argentina)</a> · <a href="https://ko-fi.com/3dphonemeslab" rel="noopener">Ko-fi (international)</a></p>
+  <p class="brandlinks"><a href="https://tiendade3dphonemes.mitiendanube.com" rel="noopener">Get the 3D Phonemes tiles (online shop)</a> · <a href="https://youtu.be/dzLA2MpjOpI" rel="noopener">Video tutorial (YouTube)</a> · <a href="https://instagram.com/3dphonemes" rel="noopener">Follow 3D Phonemes on Instagram</a></p>
 
   <div id="extraPractice">
   <p class="stats" id="scoreline" aria-live="off"></p>
