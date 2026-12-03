@@ -301,6 +301,7 @@
     }
     if (ctx && ctx.onResult && r.status === 'ok' && ctx.onResult(r, user)) { status('Answer saved.'); return; }
     state.last = r; renderResult(r); renderScore(); status('');
+    if (r.status === 'ok' && r.correct) maybeNudge();
     $('result').focus();
     }, 30);
   });
@@ -316,7 +317,7 @@
     const r = a.status === 'ok' ? { status: 'answer', model: a.model, modelEspeak: a.modelEspeak, text } : a;
     state.last = r; renderResult(r); $('result').focus();
   });
-  $('clearBtn').addEventListener('click', () => { state.item = null; $('text').value = ''; $('trans').value = ''; $('result').innerHTML = ''; state.last = null; status('Ready for a new item.'); $('text').focus(); });
+  $('clearBtn').addEventListener('click', () => { state.item = null; $('text').value = ''; $('trans').value = ''; $('result').innerHTML = ''; $('nudge').hidden = true; state.last = null; status('Ready for a new item.'); $('text').focus(); });
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
   updateOpts();
   // avoid a duplicate "Play my transcription" button while a result (which has its own) is shown
@@ -345,4 +346,18 @@
   document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener('change', updDia)); updDia();
   $('diaMore').addEventListener('click', (ev) => { const d = document.getElementById('criteria'); if (d && d.tagName === 'DETAILS') { ev.preventDefault(); d.open = true; d.scrollIntoView({ block: 'start' }); const sm = d.querySelector('summary'); if (sm) sm.focus(); } });
   $('goEx').addEventListener('click', (ev) => { ev.preventDefault(); $('tabEx').click(); const h = document.querySelector('#exPanel h2, #exPanel h3'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } });
+  // a gentle, once-per-session reminder of the support links, after several solved items (not announced)
+  function nudgeShown() { try { return sessionStorage.getItem('3dp-nudge') === '1'; } catch (e) { return false; } }
+  function markNudge() { try { sessionStorage.setItem('3dp-nudge', '1'); } catch (e) {} }
+  let solvedThisSession = 0;
+  function maybeNudge() {
+    solvedThisSession++;
+    if (solvedThisSession >= 5 && !nudgeShown()) { $('nudge').hidden = false; markNudge(); }
+  }
+  window.App = window.App || {};
+  window.App.nudgeHtml = function () {
+    if (nudgeShown()) return '';
+    markNudge();
+    return '<p class="nudge">' + $('nudge').innerHTML + '</p>';
+  };
 }

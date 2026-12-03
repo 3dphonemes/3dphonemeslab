@@ -139,6 +139,7 @@
       ${rows.map(x => `<tr><td>${x.i + 1}. ${esc(x.it.text.length > 70 ? x.it.text.slice(0, 70) + '…' : x.it.text)}</td><td>${x.a.user ? E.fmtSym(x.a.user) : '—'}</td><td>${x.model ? E.fmtSym(x.model) : ''}</td><td>${fmtE(x.e)}</td></tr>`).join('')}
       </tbody></table></div>
       ${set.exam ? `<details><summary>Detailed feedback for each item</summary><div>${rows.filter(x => x.r && x.r.issues.length).map(x => `<h4>${x.i + 1}. ${esc(x.it.text.slice(0, 60))}</h4><ul class="fb">${x.r.issues.map(i => `<li class="${i.sev}">${i.pos ? `<b class="tag">${esc(i.pos)}:</b> ` : ''}${i.html}</li>`).join('')}</ul>`).join('') || '<p>No comments.</p>'}</div></details>` : ''}
+      ${(window.App && window.App.nudgeHtml) ? window.App.nudgeHtml() : ''}
       <div class="row"><button type="button" class="primary" id="copyRes">Copy results</button><button type="button" id="againRes">Do it again</button><button type="button" id="backRes">Back to the levels</button></div>
       <p id="copyMsg" role="status" class="hint"></p>`;
     const text = [`3D Phonemes Lab: results`, set.title, new Date().toLocaleString(), '',
