@@ -409,7 +409,8 @@
         } else if (!sameOnsetPrev && (strong || initial)) {
           const ap = nx && nx.word === x.word && nx.syl === x.syl && nx.onset && APPROX.has(nx.b);
           if (ap && strong) { nx.req.set('devo', 'approx'); x.opt.add('asp'); }
-          else x.req.set('asp', initial && !strong ? 'aspInit' : 'asp');
+          else if (initial && !strong) { x.opt.add('asp'); x.aspWeak = true; }
+          else x.req.set('asp', 'asp');
         }
       }
       // final devoicing
@@ -642,6 +643,7 @@
         if (um.has('syl') && !e.req.has('syl')) add('error', 'diacritic', `${fmtSym(e.b)} is not syllabic here${where(ei)}.`, { extra: 'syl' });
         return;
       }
+      if (e.aspWeak) add('note', 'diacritic', `Aspiration${where(ei)}: ${fmtSym('/' + e.b + '/')} begins the word but the syllable is unstressed, so its aspiration is weak. ${fmtSym('[' + e.b + 'ʰ]')} and ${fmtSym('[' + e.b + ']')} are both accepted.`);
       const missing = [...e.req.keys()].filter(c => !um.has(c));
       const extra = [...um].filter(c => !e.req.has(c) && !e.opt.has(c));
       // keyboard slip between $ (syllabic) and % (devoiced)
@@ -655,7 +657,7 @@
         add('error', 'diacritic', `Missing ${MOD_LABEL[c]}${where(ei)}: ${txt} <span class="keys">IPA (SIL): ${fmtKeys(mk)}</span>`, { rule });
       }
       for (const c of extra) {
-        if (c === 'asp' && ['p', 't', 'k'].includes(e.b) && !e.req.has('unasp')) add('warning', 'diacritic', `Aspiration${where(ei)}: ${fmtSym('/' + e.b + '/')} does not begin a stressed syllable or the word, so its aspiration is weak and is not marked.`);
+        if (c === 'asp' && ['p', 't', 'k'].includes(e.b) && !e.req.has('unasp')) add('warning', 'diacritic', `Aspiration${where(ei)}: ${fmtSym('/' + e.b + '/')} does not begin a stressed syllable, so its aspiration is weak and is not marked.`);
         else if (c === 'devo' && VOICED_OBS.has(e.b)) add('warning', 'diacritic', `Devoicing${where(ei)}: ${fmtSym('/' + e.b + '/')} is not in final position. Only final devoicing is marked at this level.`);
         else if (['lab', 'nas', 'adv', 'ret'].includes(c)) add('note', 'diacritic', `${esc(SYM().MOD_NAMES[c])} ${fmtSym(e.b)}${where(ei)}: not required at this level, so it is not penalised.`);
         else if (c === 'other') add('warning', 'diacritic', `Unrecognised diacritic on ${fmtSym(e.b)}${where(ei)}.`);
