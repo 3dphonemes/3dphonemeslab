@@ -1,5 +1,5 @@
 // 3D Phonemes Lab service worker: lets the app be installed and work offline.
-const VERSION = '3dpl-v3';
+const VERSION = '3dpl-v4';
 const CORE = ['./', 'index.html', 'manifest.webmanifest',
   'src/symbols.js', 'src/engine.js', 'src/sil.js', 'src/app.js', 'src/exercises.js',
   'data/dict.json', 'data/names.json', 'data/bank.json',
