@@ -590,6 +590,89 @@
   const MOD_KEY = { asp: 'h ^', unasp: '=', devo: '%', syl: '$', dent: '{', unrel: '] ] ]', dark: 'l ~ ~' };
   const MOD_LABEL = { asp: 'aspiration', unasp: 'no-aspiration mark ˭', devo: 'devoicing mark', syl: 'syllabic mark', dent: 'dental mark', unrel: 'no-audible-release mark', dark: 'dark l' };
 
+
+  // ---------- learner explanations: -ed / -s endings and silent letters ----------
+  const segKeys = v => v.replace(/[ˈˌ.]/g, ' ').trim().split(/\s+/);
+  function morphOf(text, segs) {
+    const w = String(text || '').toLowerCase().replace(/[^a-z']/g, '');
+    if (w.length < 4 || FUNC_WORDS.has(w)) return null;
+    const tries = [];
+    if (w.endsWith("'s")) tries.push([w.slice(0, -2), 's']);
+    else {
+      if (w.endsWith('ies')) tries.push([w.slice(0, -3) + 'y', 's']);
+      if (w.endsWith('es')) tries.push([w.slice(0, -2), 's']);
+      if (w.endsWith('s')) tries.push([w.slice(0, -1), 's']);
+      if (w.endsWith('ied')) tries.push([w.slice(0, -3) + 'y', 'd']);
+      if (w.endsWith('ed')) [w.slice(0, -2), w.slice(0, -1), w.slice(0, -3)].forEach(b => tries.push([b, 'd']));
+    }
+    for (const [b, kind] of tries) {
+      if (b.length < 2) continue;
+      const vars = lookupBase(b); if (!vars) continue;
+      for (const v of vars) {
+        const full = segKeys(addSuffix([v], kind)[0]);
+        if (full.length === segs.length && full.every((k, i) => k === segs[i])) {
+          const bk = segKeys(v); const last = bk[bk.length - 1];
+          const ending = full.slice(bk.length);
+          return { kind, base: b, baseFinal: last, ending, start: bk.length };
+        }
+      }
+    }
+    return null;
+  }
+  function morphRule(m) {
+    const end = '/' + m.ending.join('') + '/', bf = fmtSym('/' + m.baseFinal + '/'), base = `“${esc(m.base)}”`;
+    if (m.kind === 'd') {
+      if (m.ending.length > 1) return { html: `The -ed ending is pronounced ${fmtSym('/ɪd/')} after ${fmtSym('/t/')} or ${fmtSym('/d/')}: ${base} ends in ${bf}.`, hint: `look at the last sound of ${base}: what happens to -ed after /t/ or /d/?` };
+      if (m.ending[0] === 't') return { html: `The -ed ending is pronounced ${fmtSym('/t/')} after a voiceless sound: ${base} ends in ${bf}, which is voiceless.`, hint: `look at the last sound of ${base}: is it voiced or voiceless?` };
+      return { html: `The -ed ending is pronounced ${fmtSym('/d/')} after a voiced sound: ${base} ends in ${bf}, which is voiced.`, hint: `look at the last sound of ${base}: is it voiced or voiceless?` };
+    }
+    if (m.ending.length > 1) return { html: `The -s ending is pronounced ${fmtSym('/ɪz/')} after ${fmtSym('/s z ʃ ʒ tʃ dʒ/')}: ${base} ends in ${bf}.`, hint: `look at the last sound of ${base}: is it a hissing or hushing sound?` };
+    if (m.ending[0] === 's') return { html: `The -s ending is pronounced ${fmtSym('/s/')} after a voiceless sound: ${base} ends in ${bf}, which is voiceless.`, hint: `look at the last sound of ${base}: is it voiced or voiceless?` };
+    return { html: `The -s ending is pronounced ${fmtSym('/z/')} after a voiced sound: ${base} ends in ${bf}, which is voiced.`, hint: `look at the last sound of ${base}: is it voiced or voiceless?` };
+  }
+  // silent letters: [spelling test, sound wrongly added, letter(s) shown to the learner]
+  const SILENT = [
+    [/^kn/, 'k', 'k'], [/^gn/, 'ɡ', 'g'], [/^wr/, 'w', 'w'], [/^ps/, 'p', 'p'],
+    [/mb(s|ed|er|ing)?$/, 'b', 'b'], [/mn(s)?$/, 'n', 'n'], [/bt(s)?$/, 'b', 'b'],
+    [/(stle|sten|stl|stn)/, 't', 't'], [/(alk|alm|olk|ould|alf|alv)/, 'l', 'l'],
+    [/gh/, 'ɡ', 'gh'], [/ign(s|ed|ing)?$/, 'ɡ', 'g'], [/eign/, 'ɡ', 'g'],
+    [/^(island|isle|aisle)/, 's', 's'], [/^(hour|honest|honour|honor|heir)/, 'h', 'h'], [/^wednesday/, 'd', 'first d'],
+  ];
+  function silentLetter(text, key) {
+    const w = String(text || '').toLowerCase().replace(/[^a-z]/g, '');
+    for (const [re, k, label] of SILENT) if (k === key && re.test(w)) return label;
+    return null;
+  }
+  // put an explanation before the keyboard tip, if there is one
+  const addText = (html, t) => { const k = html.indexOf(' <span class="keys">'); return k < 0 ? html + ' ' + t : html.slice(0, k) + ' ' + t + html.slice(k); };
+  function explain(issues, U, E, wordOfU) {
+    const segsOf = {}, morph = {};
+    E.forEach(e => { (segsOf[e.word] = segsOf[e.word] || []).push(e); });
+    const mOf = w => { if (!(w in morph)) { const ss = segsOf[w] || []; morph[w] = ss.length ? morphOf(ss[0].wordText, ss.map(x => x.b)) : null; } return morph[w]; };
+    for (const it of issues) {
+      if (!['typo', 'consonant', 'vowel', 'missing', 'extra'].includes(it.cat) || it.dbl || it.modTypo) continue;
+      const w = it.ei != null ? E[it.ei].word : (it.ui != null ? wordOfU[it.ui] : null);
+      if (w == null) continue;
+      const ss = segsOf[w] || [];
+      // silent letter written as a sound
+      if (it.cat === 'extra' && it.ui != null && ss.length) {
+        const lab = silentLetter(ss[0].wordText, U[it.ui].key);
+        if (lab) { it.html = addText(it.html, `The ${esc(lab)} in “${esc(ss[0].wordText)}” is silent: it is written but not pronounced.`); it.hint = 'is every letter of this word pronounced?'; continue; }
+      }
+      const m = mOf(w); if (!m) continue;
+      const first = ss[m.start] ? ss[m.start].i : null; if (first == null) continue;
+      let inEnding = it.ei != null && it.ei >= first;
+      if (!inEnding && it.ei == null && it.ui != null) {
+        // an extra sound: is it inside the ending, or right before it?
+        let nx = null; for (let k = it.ui + 1; k < U.length && wordOfU[k] === w; k++) { const e2 = issues.__umap && issues.__umap.get(k); if (e2 != null) { nx = e2; break; } }
+        inEnding = nx == null || nx >= first;
+      }
+      if (!inEnding) continue;
+      const r = morphRule(m);
+      if (it.cat === 'typo') { it.sev = 'error'; it.cat = 'consonant'; it.html = it.html.replace(/^Possible typing slip/, 'Consonant error').replace(/ In IPA \(SIL\) they differ by one keystroke\. If it wasn’t a slip, review the difference between the two sounds\./, ''); }
+      it.html = addText(it.html, r.html); it.hint = r.hint;
+    }
+  }
   function evaluate(U, E, mode, candIssues, ctx) {
     const issues = [];
     let cur = {};
@@ -733,6 +816,7 @@
       if (it.pos) it.pos = it.pos.charAt(0).toUpperCase() + it.pos.slice(1);
       it.hint = hintFor(it, U, E);
     }
+    issues.__umap = umap; explain(issues, U, E, wordOfU); delete issues.__umap;
     const candAll = candIssues.map(x => ({ sev: x.sev, cat: x.cat || 'connected', html: x.html, pos: x.wi != null ? (wordLabel(x.wi) || null) : null, ord: [x.wi != null ? x.wi : 0, 0] }));
     candAll.forEach(x => { x.hint = hintFor(x, U, E); });
     // scoring
