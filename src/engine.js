@@ -22,7 +22,7 @@
   const FW = {
     a: { s: 'eɪ', w: ['ə'] }, an: { s: 'æn', w: ['ən'] },
     the: { s: 'ðiː', w: ['ðə'], preV: ['ði', 'ðə'] },
-    and: { s: 'ænd', w: ['ənd', 'ən'] }, but: { s: 'bʌt', w: ['bət'] }, of: { s: 'ɒv', w: ['əv'] },
+    and: { s: 'ænd', w: ['ənd', 'ən', 'n̩d', 'n̩'] }, but: { s: 'bʌt', w: ['bət'] }, of: { s: 'ɒv', w: ['əv'] },
     to: { s: 'tuː', w: ['tə'], preV: ['tu'] }, for: { s: 'fɔː', w: ['fə'] }, from: { s: 'frɒm', w: ['frəm'] },
     at: { s: 'æt', w: ['ət'] }, as: { s: 'æz', w: ['əz'] }, than: { s: 'ðæn', w: ['ðən'] },
     that: { s: 'ðæt', w: ['ðət'], both: true }, can: { s: 'kæn', w: ['kən'] }, could: { s: 'kʊd', w: ['kəd'] },
@@ -47,6 +47,7 @@
     while (i < str.length) {
       const two = str.substr(i, 2);
       if (DIPH.includes(two) || LONG_V.includes(two) || two === 'tʃ' || two === 'dʒ') { out.push(two); i += 2; }
+      else if (str[i] === '̩' && out.length) { out[out.length - 1] += str[i]; i += 1; }
       else { out.push(str[i]); i += 1; }
     }
     return out;
