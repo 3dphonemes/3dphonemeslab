@@ -1,10 +1,10 @@
 # Licence for the content of 3D Phonemes Lab
 
-© 2026 Irene Sentis · 3D Phonemes
+© 2026 3D Phonemes
 
 The **guides, exercises, exercise keys, feedback texts and other written content** of 3D Phonemes Lab are licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International** licence (CC BY-NC-SA 4.0): https://creativecommons.org/licenses/by-nc-sa/4.0/
 
-In short, you may share and adapt this content if you give credit to "Irene Sentis · 3D Phonemes", do not use it for commercial purposes, and share your adaptations under the same licence.
+In short, you may share and adapt this content if you give credit to "3D Phonemes", do not use it for commercial purposes, and share your adaptations under the same licence.
 
 The **app code** is licensed separately under the GNU General Public License v3 (see `LICENSE`).
 
