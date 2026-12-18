@@ -1609,7 +1609,7 @@ else).</p>
         <li>Typing in other programs (Word, Google Docs): the free Keyman program with the “IPA (SIL)” keyboard, available for Windows, macOS, Linux, Android and iOS from <a href="https://keyman.com">keyman.com</a>. The app does not install Keyman; each user installs it on their own device. Pasting from another program also works.</li>
         <li>Audio: the synthetic voice (eSpeak NG) runs inside your browser. Nothing needs to be installed. The first time you press a play button, the browser downloads the voice (about 18 MB); after that it works straight away.</li>
         <li>The synthetic voice reads exactly the symbols you wrote, so you can hear your own mistakes. It sounds robotic, and it does not reproduce the diacritics. “Hear the words” uses your device’s own English voice, if it has one.</li>
-        <li>Free for everyone, with no account. The app collects no personal data and uses no cookies: it only counts visits anonymously (with GoatCounter), to know how many people use it. Your settings and results are kept only in this browser.</li>
+        <li>Free for everyone, with no account. The app collects no personal data and uses no cookies: it only counts visits anonymously (with GoatCounter), to know how many people use it. A few notes kept in this browser only remember what was already counted, so nobody is counted twice; nothing identifies you. Your settings and results are kept only in this browser.</li>
       </ul>
     </div>
   </details>
@@ -1639,10 +1639,20 @@ else).</p>
 <script src="src/sil.js"></script>
 <script src="src/app.js"></script>
 <script src="src/exercises.js"></script>
-<script data-goatcounter="https://3dphonemeslab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>
-/* anonymous usage counts (GoatCounter, no cookies): installs and opens of the installed app */
+/* anonymous usage counts (GoatCounter, no cookies, no identifiers).
+   A few flags in this browser's storage only remember what was already counted, so nobody is counted twice. */
 (function () {
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var q = new URLSearchParams(location.search);
+  window.goatcounter = {
+    path: '/3dphonemeslab',
+    referrer: function () {
+      return q.get('ref') || q.get('source') || q.get('utm_source') || (standalone ? 'installed-app' : '') || document.referrer || '';
+    }
+  };
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function gcEvent(path, title) {
     var tries = 0;
     (function go() {
@@ -1650,9 +1660,18 @@ else).</p>
       else if (tries++ < 20) setTimeout(go, 500);
     })();
   }
-  window.addEventListener('appinstalled', function () { gcEvent('app-installed', 'App installed'); });
-  if ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone) gcEvent('app-opened-installed', 'Installed app opened');
+  var today = new Date().toISOString().slice(0, 10);
+  // devices: first visit ever on this browser, then at most one "returning" count per day
+  if (!get('3dp-gc-seen')) { set('3dp-gc-seen', today); set('3dp-gc-day', today); gcEvent('device-new', 'New device (first visit)'); }
+  else if (get('3dp-gc-day') !== today) { set('3dp-gc-day', today); gcEvent('device-returning', 'Returning device (once a day)'); }
+  // installs: Android/desktop report it; on iPhone the first open of the installed app counts as the install
+  window.addEventListener('appinstalled', function () { if (!get('3dp-gc-installed')) { set('3dp-gc-installed', today); gcEvent('app-installed', 'App installed'); } });
+  if (standalone) {
+    if (!get('3dp-gc-installed')) { set('3dp-gc-installed', today); gcEvent('app-installed', 'App installed'); }
+    if (get('3dp-gc-appday') !== today) { set('3dp-gc-appday', today); gcEvent('app-opened-installed', 'Installed app opened (once a day)'); }
+  }
 })();
 </script>
+<script data-goatcounter="https://3dphonemeslab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
